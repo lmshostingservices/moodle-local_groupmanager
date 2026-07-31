@@ -1,0 +1,9 @@
+{
+  "component": "local_groupmanager",
+  "version": "2.0.12",
+  "numeric_version": "2026041000212",
+  "build_id": "a1b2c3d4e5f60001",
+  "build_timestamp": "2026-04-10T00:00:00.000Z",
+  "folder": "local_groupmanager",
+  "verification": "curl-fix-moodle-curl-class-v2.0.12"
+}
