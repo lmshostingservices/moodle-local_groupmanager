@@ -240,13 +240,13 @@ if (!$id) {
     }
     ?>
     <script>
-    document.addEventListener('DOMContentLoaded', function() {
+    document.addEventListener('DOMContentLoaded', function () {
         var groupSelect = document.getElementById('id_groupid');
         var nameField = document.getElementById('id_name');
         var groupNames = <?php echo json_encode($groupnames); ?>;
         
         if (groupSelect && nameField) {
-            groupSelect.addEventListener('change', function() {
+            groupSelect.addEventListener('change', function () {
                 var selectedId = this.value;
                 if (selectedId && groupNames[selectedId]) {
                     if (nameField.value === '' || nameField.dataset.autofilled === 'true') {
@@ -256,7 +256,7 @@ if (!$id) {
                 }
             });
             
-            nameField.addEventListener('input', function() {
+            nameField.addEventListener('input', function () {
                 this.dataset.autofilled = 'false';
             });
         }

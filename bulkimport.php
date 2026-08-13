@@ -54,10 +54,10 @@ foreach ($allgroups as $g) {
     }
 }
 
-if ($confirm && !empty($_POST['selectedgroups'])) {
+if ($confirm && !empty(optional_param_array('selectedgroups', [], PARAM_INT))) {
     require_sesskey();
     
-    $selectedids = $_POST['selectedgroups'];
+    $selectedids = optional_param_array('selectedgroups', [], PARAM_INT);
     $starttimestamp = optional_param('startdate', 0, PARAM_INT);
     $endtimestamp   = optional_param('enddate', 0, PARAM_INT);
     if (!$starttimestamp) {
@@ -205,7 +205,7 @@ if (empty($availablegroups)) {
     
     ?>
     <script>
-    document.addEventListener('DOMContentLoaded', function() {
+    document.addEventListener('DOMContentLoaded', function () {
         var checkboxes = document.querySelectorAll('.group-checkbox');
         var checkAll = document.getElementById('checkAll');
         var selectAllBtn = document.getElementById('selectAll');
@@ -240,22 +240,22 @@ if (empty($availablegroups)) {
             checkAll.indeterminate = count > 0 && count < checkboxes.length;
         }
 
-        checkboxes.forEach(function(cb) {
+        checkboxes.forEach(function (cb) {
             cb.addEventListener('change', updateCount);
         });
 
-        checkAll.addEventListener('change', function() {
-            checkboxes.forEach(function(cb) { cb.checked = checkAll.checked; });
+        checkAll.addEventListener('change', function () {
+            checkboxes.forEach(function (cb) { cb.checked = checkAll.checked; });
             updateCount();
         });
 
-        selectAllBtn.addEventListener('click', function() {
-            checkboxes.forEach(function(cb) { cb.checked = true; });
+        selectAllBtn.addEventListener('click', function () {
+            checkboxes.forEach(function (cb) { cb.checked = true; });
             updateCount();
         });
 
-        selectNoneBtn.addEventListener('click', function() {
-            checkboxes.forEach(function(cb) { cb.checked = false; });
+        selectNoneBtn.addEventListener('click', function () {
+            checkboxes.forEach(function (cb) { cb.checked = false; });
             updateCount();
         });
 

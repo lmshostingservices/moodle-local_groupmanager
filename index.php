@@ -85,7 +85,7 @@ if (!$courseid) {
             }
         }
         // Sort by fullname ascending
-        usort($manageable, function($a, $b) {
+        usort($manageable, function ($a, $b) {
             return strcmp($a->fullname, $b->fullname);
         });
     }
