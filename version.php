@@ -25,8 +25,8 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'local_groupmanager';
-$plugin->version   = 2026072300;
+$plugin->version   = 2026120700;
 $plugin->requires  = 2022041900;   // Moodle 4.0+
-$plugin->supported  = [400, 500];  // Moodle 4.0 to 5.x
+$plugin->supported  = [400, 503]; // Moodle 4.0 to 5.3.
 $plugin->maturity  = MATURITY_STABLE;
-$plugin->release   = '2.0.23'; // FIX: Added require_once(lib.php) as first statement in hook callback — Moodle 4.x fires hook listeners before auto-loading lib.php, so local_groupmanager_user_is_affected() was undefined when the assignment grader page triggered the before_standard_top_of_body_html hook. // FEAT: Configurable affected roles. New "Roles Subject to Restrictions" admin setting controls which Moodle roles are subject to group access banners, content blocking, and auto-suspend. Default: Students only (preserves existing behaviour). No DB schema changes.
+$plugin->release   = '2.0.24'; // Declares Moodle 5.3 support.
