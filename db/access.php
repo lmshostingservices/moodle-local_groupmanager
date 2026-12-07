@@ -34,7 +34,7 @@ $capabilities = [
         ],
         'riskbitmask' => RISK_CONFIG,
     ],
-    
+
     'local/groupmanager:view' => [
         'captype' => 'read',
         'contextlevel' => CONTEXT_COURSE,
@@ -44,7 +44,7 @@ $capabilities = [
             'teacher' => CAP_ALLOW,
         ],
     ],
-    
+
     'local/groupmanager:override' => [
         'captype' => 'write',
         'contextlevel' => CONTEXT_COURSE,
@@ -53,7 +53,7 @@ $capabilities = [
         ],
         'riskbitmask' => RISK_CONFIG,
     ],
-    
+
     'local/groupmanager:viewreports' => [
         'captype' => 'read',
         'contextlevel' => CONTEXT_COURSE,
@@ -62,7 +62,7 @@ $capabilities = [
             'editingteacher' => CAP_ALLOW,
         ],
     ],
-    
+
     'local/groupmanager:bypass' => [
         'captype' => 'read',
         'contextlevel' => CONTEXT_COURSE,

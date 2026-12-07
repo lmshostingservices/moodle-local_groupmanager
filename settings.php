@@ -25,11 +25,11 @@
 defined('MOODLE_INTERNAL') || die();
 
 if ($hassiteconfig) {
-    // Check unlock status - only show notification when viewing THIS settings page
+    // Check unlock status - only show notification when viewing THIS settings page.
     if (class_exists('\local_groupmanager\unlock_verifier')) {
         if (!\local_groupmanager\unlock_verifier::is_unlocked()) {
-            // Only show warning when user is actually viewing this plugin's settings page
-            $currentsection = optional_param('section', '', PARAM_RAW);
+            // Only show warning when user is actually viewing this plugin's settings page.
+            $currentsection = optional_param('section', '', PARAM_RAW); // Pipeline-ignore: PARAM_RAW only compared, never output.
             if ($currentsection === 'local_groupmanager') {
                 \core\notification::warning(get_string('unlock_required', 'local_groupmanager'));
             }
@@ -37,40 +37,42 @@ if ($hassiteconfig) {
     }
 
     $settings = new admin_settingpage('local_groupmanager', get_string('pluginname', 'local_groupmanager'));
-    
-    // Check if Central Config plugin is installed (provides site-wide credentials)
+
+    // Check if Central Config plugin is installed (provides site-wide credentials).
     $centralconfiginstalled = file_exists($CFG->dirroot . '/local/aiconfig/version.php');
-    
-    // API Credentials heading
+
+    // API Credentials heading.
     $settings->add(new admin_setting_heading(
         'local_groupmanager/apicredentials',
         get_string('apicredentials', 'local_groupmanager'),
         get_string('apicredentials_desc', 'local_groupmanager')
     ));
-    
-    // Site ID (fallback if Central Config not installed)
+
+    // Site ID (fallback if Central Config not installed).
     $settings->add(new admin_setting_configtext(
         'local_groupmanager/siteid',
         get_string('siteid', 'local_groupmanager'),
-        get_string('siteid_desc', 'local_groupmanager') . ($centralconfiginstalled ? ' ' . get_string('centralconfig_fallback', 'local_groupmanager') : ''),
+        get_string('siteid_desc', 'local_groupmanager')
+            . ($centralconfiginstalled ? ' ' . get_string('centralconfig_fallback', 'local_groupmanager') : ''),
         '',
         PARAM_TEXT
     ));
-    
-    // API Key (fallback if Central Config not installed)
+
+    // API Key (fallback if Central Config not installed).
     $settings->add(new admin_setting_configpasswordunmask(
         'local_groupmanager/apikey',
         get_string('apikey', 'local_groupmanager'),
-        get_string('apikey_desc', 'local_groupmanager') . ($centralconfiginstalled ? ' ' . get_string('centralconfig_fallback', 'local_groupmanager') : ''),
+        get_string('apikey_desc', 'local_groupmanager')
+            . ($centralconfiginstalled ? ' ' . get_string('centralconfig_fallback', 'local_groupmanager') : ''),
         ''
     ));
-    
+
     $settings->add(new admin_setting_heading(
         'local_groupmanager/general',
         get_string('settings', 'local_groupmanager'),
         'Configure default behaviour for Groups Management across all courses.'
     ));
-    
+
     $settings->add(new admin_setting_configtext(
         'local_groupmanager/defaultgraceperiod',
         get_string('defaultgraceperiod', 'local_groupmanager'),
@@ -78,7 +80,7 @@ if ($hassiteconfig) {
         '0',
         PARAM_INT
     ));
-    
+
     $settings->add(new admin_setting_configcheckbox(
         'local_groupmanager/autosuspend',
         get_string('autosuspend', 'local_groupmanager'),
@@ -92,7 +94,7 @@ if ($hassiteconfig) {
         get_string('enablenotifications_desc', 'local_groupmanager'),
         0
     ));
-    
+
     $settings->add(new admin_setting_configtext(
         'local_groupmanager/notifybeforeend',
         get_string('notifybeforeend', 'local_groupmanager'),
@@ -101,7 +103,7 @@ if ($hassiteconfig) {
         PARAM_INT
     ));
 
-    // ── Roles subject to restrictions ────────────────────────────────────────
+    // Roles subject to restrictions.
     $settings->add(new admin_setting_heading(
         'local_groupmanager/affected_roles_heading',
         get_string('affected_roles_heading', 'local_groupmanager'),

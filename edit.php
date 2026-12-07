@@ -29,7 +29,7 @@ require_once(__DIR__ . '/lib.php');
 
 $courseid = required_param('courseid', PARAM_INT);
 $id = optional_param('id', 0, PARAM_INT);
-$pregroupid = optional_param('pregroupid', 0, PARAM_INT); // pre-select a group in the dropdown
+$pregroupid = optional_param('pregroupid', 0, PARAM_INT); // Pre-select a group in the dropdown.
 
 $course = get_course($courseid);
 require_login($course);
@@ -49,37 +49,49 @@ if ($id) {
     $existing = null;
 }
 
-// Set empty heading - plugin has its own custom header in content
+// Set empty heading - plugin has its own custom header in content.
 $PAGE->set_heading('');
 
 $PAGE->requires->css('/local/groupmanager/styles.css');
 
+/**
+ * Group form.
+ *
+ * @package    local_groupmanager
+ */
 class group_form extends moodleform {
+    /**
+     * Definition.
+     */
     protected function definition() {
         global $DB;
-        
+
         $mform = $this->_form;
         $courseid = $this->_customdata['courseid'];
         $existing = $this->_customdata['existing'];
-        
+
         $mform->addElement('hidden', 'courseid', $courseid);
         $mform->setType('courseid', PARAM_INT);
-        
+
         if ($existing) {
             $mform->addElement('hidden', 'id', $existing->id);
             $mform->setType('id', PARAM_INT);
         }
-        
+
         $mform->addElement('header', 'general', 'Intake Group Details');
-        
+
         if ($existing) {
-            $mform->addElement('static', 'groupinfo', get_string('selectgroup', 'local_groupmanager'), 
-                format_string(groups_get_group_name($existing->groupid)));
+            $mform->addElement(
+                'static',
+                'groupinfo',
+                get_string('selectgroup', 'local_groupmanager'),
+                format_string(groups_get_group_name($existing->groupid))
+            );
             $mform->addElement('hidden', 'groupid', $existing->groupid);
             $mform->setType('groupid', PARAM_INT);
         } else {
             $existingmanagedids = $DB->get_fieldset_select('local_groupmanager_groups', 'groupid', 'courseid = ?', [$courseid]);
-            
+
             $groups = groups_get_all_groups($courseid);
             $groupoptions = [0 => '-- Create new group --'];
             foreach ($groups as $g) {
@@ -87,50 +99,53 @@ class group_form extends moodleform {
                     $groupoptions[$g->id] = $g->name;
                 }
             }
-            
+
             $mform->addElement('select', 'groupid', get_string('selectgroup', 'local_groupmanager'), $groupoptions);
             $pregroupid = $this->_customdata['pregroupid'] ?? 0;
             $mform->setDefault('groupid', $pregroupid ?: 0);
             $mform->addHelpButton('groupid', 'selectgroup', 'local_groupmanager');
         }
-        
+
         $mform->addElement('text', 'name', get_string('intakename', 'local_groupmanager'));
         $mform->setType('name', PARAM_TEXT);
         $mform->addRule('name', null, 'required', null, 'client');
         $mform->addHelpButton('name', 'intakename', 'local_groupmanager');
-        
+
         $mform->addElement('header', 'timing', 'Access Window');
-        
+
         $mform->addElement('date_selector', 'startdate', get_string('startdate', 'local_groupmanager'));
         $mform->addRule('startdate', null, 'required', null, 'client');
         $mform->addHelpButton('startdate', 'startdate', 'local_groupmanager');
-        
+
         $mform->addElement('date_selector', 'enddate', get_string('enddate', 'local_groupmanager'), ['optional' => true]);
         $mform->addHelpButton('enddate', 'enddate', 'local_groupmanager');
-        
+
         $mform->addElement('text', 'duration', get_string('duration', 'local_groupmanager') . ' (days)');
         $mform->setType('duration', PARAM_INT);
         $mform->addHelpButton('duration', 'duration', 'local_groupmanager');
         $mform->disabledIf('duration', 'enddate[enabled]', 'checked');
-        
+
         $mform->addElement('text', 'graceperiod', get_string('graceperiod', 'local_groupmanager') . ' (days)');
         $mform->setType('graceperiod', PARAM_INT);
         $mform->setDefault('graceperiod', 0);
         $mform->addHelpButton('graceperiod', 'graceperiod', 'local_groupmanager');
-        
+
         $this->add_action_buttons(true, $existing ? get_string('savechanges') : get_string('addnewgroup', 'local_groupmanager'));
     }
-    
+
+    /**
+     * Validation.
+     *
+     * @param \stdClass $data
+     * @param mixed $files
+     */
     public function validation($data, $files) {
         $errors = parent::validation($data, $files);
-        
+
         if (!empty($data['enddate']) && $data['enddate'] < $data['startdate']) {
             $errors['enddate'] = get_string('error_endbeforestart', 'local_groupmanager');
         }
-        
-        if (empty($data['enddate']) && empty($data['duration'])) {
-        }
-        
+
         return $errors;
     }
 }
@@ -149,32 +164,37 @@ if ($form->is_cancelled()) {
 
 if ($data = $form->get_data()) {
     $now = time();
-    
+
     if ($id) {
         $record = $DB->get_record('local_groupmanager_groups', ['id' => $id], '*', MUST_EXIST);
         $olddata = clone $record;
-        
+
         $record->name = $data->name;
         $record->startdate = $data->startdate;
         $record->enddate = !empty($data->enddate) ? $data->enddate : null;
         $record->duration = !empty($data->duration) ? $data->duration : null;
         $record->graceperiod = $data->graceperiod ?? 0;
         $record->timemodified = $now;
-        
+
         if (!$record->manuallock) {
             $record->status = local_groupmanager_calculate_status($record);
         }
-        
+
         $DB->update_record('local_groupmanager_groups', $record);
-        
-        local_groupmanager_log_action($id, $courseid, 'updated', 
+
+        local_groupmanager_log_action(
+            $id,
+            $courseid,
+            'updated',
             ['name' => $olddata->name, 'startdate' => $olddata->startdate, 'enddate' => $olddata->enddate],
             ['name' => $record->name, 'startdate' => $record->startdate, 'enddate' => $record->enddate],
             'Group updated'
         );
-        
-        redirect(new moodle_url('/local/groupmanager/index.php', ['courseid' => $courseid]), 
-            get_string('groupupdated', 'local_groupmanager'));
+
+        redirect(
+            new moodle_url('/local/groupmanager/index.php', ['courseid' => $courseid]),
+            get_string('groupupdated', 'local_groupmanager')
+        );
     } else {
         $groupid = $data->groupid;
         if (empty($groupid)) {
@@ -187,7 +207,7 @@ if ($data = $form->get_data()) {
             $newgroup->timemodified = $now;
             $groupid = groups_create_group($newgroup);
         }
-        
+
         $record = new stdClass();
         $record->courseid = $courseid;
         $record->groupid = $groupid;
@@ -202,18 +222,24 @@ if ($data = $form->get_data()) {
         $record->createdby = $USER->id;
         $record->timecreated = $now;
         $record->timemodified = $now;
-        
+
         $record->status = local_groupmanager_calculate_status($record);
-        
+
         $newid = $DB->insert_record('local_groupmanager_groups', $record);
-        
-        local_groupmanager_log_action($newid, $courseid, 'created', null, 
+
+        local_groupmanager_log_action(
+            $newid,
+            $courseid,
+            'created',
+            null,
             ['name' => $record->name, 'startdate' => $record->startdate],
             'Group created'
         );
-        
-        redirect(new moodle_url('/local/groupmanager/index.php', ['courseid' => $courseid]), 
-            get_string('groupcreated', 'local_groupmanager'));
+
+        redirect(
+            new moodle_url('/local/groupmanager/index.php', ['courseid' => $courseid]),
+            get_string('groupcreated', 'local_groupmanager')
+        );
     }
 }
 
@@ -222,7 +248,9 @@ echo $OUTPUT->header();
 echo '<div class="gm-container">';
 echo '<div class="gm-form-header">';
 echo '<a href="' . (new moodle_url('/local/groupmanager/index.php', ['courseid' => $courseid]))->out() . '" class="gm-back-link">';
-echo '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>';
+echo '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"' .
+    ' stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line' .
+    ' x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>';
 echo ' Back to Groups Management';
 echo '</a>';
 echo '<h2>' . ($id ? get_string('editgroup', 'local_groupmanager') : get_string('addnewgroup', 'local_groupmanager')) . '</h2>';
@@ -238,31 +266,30 @@ if (!$id) {
     foreach ($groups as $g) {
         $groupnames[$g->id] = $g->name;
     }
-    ?>
-    <script>
-    document.addEventListener('DOMContentLoaded', function () {
-        var groupSelect = document.getElementById('id_groupid');
-        var nameField = document.getElementById('id_name');
-        var groupNames = <?php echo json_encode($groupnames); ?>;
-        
-        if (groupSelect && nameField) {
-            groupSelect.addEventListener('change', function () {
-                var selectedId = this.value;
-                if (selectedId && groupNames[selectedId]) {
-                    if (nameField.value === '' || nameField.dataset.autofilled === 'true') {
-                        nameField.value = groupNames[selectedId];
-                        nameField.dataset.autofilled = 'true';
-                    }
-                }
-            });
-            
-            nameField.addEventListener('input', function () {
-                this.dataset.autofilled = 'false';
-            });
-        }
-    });
-    </script>
-    <?php
+    echo '    <script>' . "\n";
+    echo '    document.addEventListener(\'DOMContentLoaded\', function () {' . "\n";
+    echo '        var groupSelect = document.getElementById(\'id_groupid\');' . "\n";
+    echo '        var nameField = document.getElementById(\'id_name\');' . "\n";
+    echo '        var groupNames = ';
+
+    echo json_encode($groupnames);
+    echo ';' . "\n";
+    echo '        if (groupSelect && nameField) {' . "\n";
+    echo '            groupSelect.addEventListener(\'change\', function () {' . "\n";
+    echo '                var selectedId = this.value;' . "\n";
+    echo '                if (selectedId && groupNames[selectedId]) {' . "\n";
+    echo '                    if (nameField.value === \'\' || nameField.dataset.autofilled === \'true\') {' . "\n";
+    echo '                        nameField.value = groupNames[selectedId];' . "\n";
+    echo '                        nameField.dataset.autofilled = \'true\';' . "\n";
+    echo '                    }' . "\n";
+    echo '                }' . "\n";
+    echo '            });' . "\n";
+    echo '            nameField.addEventListener(\'input\', function () {' . "\n";
+    echo '                this.dataset.autofilled = \'false\';' . "\n";
+    echo '            });' . "\n";
+    echo '        }' . "\n";
+    echo '    });' . "\n";
+    echo '    </script>' . "\n";
 }
 
 echo $OUTPUT->footer();

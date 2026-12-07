@@ -38,7 +38,7 @@ $PAGE->set_url('/local/groupmanager/logs.php', ['courseid' => $courseid, 'id' =>
 $PAGE->set_context($context);
 $PAGE->set_pagelayout('incourse');
 $PAGE->set_title(get_string('auditlog', 'local_groupmanager'));
-// Set empty heading - plugin has its own custom header in content
+// Set empty heading - plugin has its own custom header in content.
 $PAGE->set_heading('');
 
 $PAGE->requires->css('/local/groupmanager/styles.css');
@@ -53,7 +53,7 @@ if ($id) {
 
 $logs = $DB->get_records_select('local_groupmanager_logs', $where, $params, 'timecreated DESC', '*', 0, 500);
 
-// Get all required user name fields for fullname() function
+// Get all required user name fields for fullname() function.
 $userfields = \core_user\fields::for_name()->with_identity($context)->get_required_fields();
 $userfieldsql = implode(', ', $userfields);
 
@@ -67,24 +67,24 @@ foreach ($logs as $log) {
 if ($download === 'csv') {
     header('Content-Type: text/csv');
     header('Content-Disposition: attachment; filename="audit_log_' . date('Y-m-d') . '.csv"');
-    
+
     $out = fopen('php://output', 'w');
     fputcsv($out, ['Timestamp', 'Group', 'Action', 'User', 'Description', 'IP Address']);
-    
+
     foreach ($logs as $log) {
         $username = $log->user ? fullname($log->user) : 'System';
         $groupname = $log->group ? $log->group->name : 'Unknown';
-        
+
         fputcsv($out, [
             userdate($log->timecreated, '%Y-%m-%d %H:%M:%S'),
             $groupname,
             $log->action,
             $username,
             $log->description,
-            $log->ipaddress
+            $log->ipaddress,
         ]);
     }
-    
+
     fclose($out);
     exit;
 }
@@ -95,15 +95,22 @@ echo '<div class="gm-container">';
 
 echo '<div class="gm-form-header">';
 echo '<a href="' . (new moodle_url('/local/groupmanager/index.php', ['courseid' => $courseid]))->out() . '" class="gm-back-link">';
-echo '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>';
+echo '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"' .
+    ' stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line' .
+    ' x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>';
 echo ' Back to Groups Management';
 echo '</a>';
 echo '<h2>' . get_string('auditlog', 'local_groupmanager') . '</h2>';
 echo '</div>';
 
 echo '<div class="gm-header-actions" style="margin-bottom: 20px;">';
-echo '<a href="' . (new moodle_url('/local/groupmanager/logs.php', ['courseid' => $courseid, 'id' => $id, 'download' => 'csv']))->out() . '" class="btn btn-outline-primary">';
-echo '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 6px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>';
+echo '<a href="' . (new moodle_url('/local/groupmanager/logs.php', ['courseid' => $courseid, 'id' => $id,
+    'download' => 'csv']))->out() .
+    '" class="btn btn-outline-primary">';
+echo '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"' .
+    ' stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"' .
+    ' style="margin-right: 6px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline' .
+    ' points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>';
 echo get_string('exportcsv', 'local_groupmanager');
 echo '</a>';
 echo '</div>';
@@ -125,7 +132,7 @@ if (empty($logs)) {
     echo '</tr>';
     echo '</thead>';
     echo '<tbody>';
-    
+
     foreach ($logs as $log) {
         $actionclass = '';
         if (in_array($log->action, ['locked', 'archived'])) {
@@ -133,16 +140,19 @@ if (empty($logs)) {
         } else if ($log->action === 'unlocked') {
             $actionclass = 'gm-action-success';
         }
-        
+
         echo '<tr>';
         echo '<td class="gm-timestamp">' . userdate($log->timecreated, '%d %b %Y, %H:%M') . '</td>';
         echo '<td>' . ($log->group ? format_string($log->group->name) : '<em>Deleted</em>') . '</td>';
-        echo '<td><span class="gm-action-badge ' . $actionclass . '">' . get_string('action_' . $log->action, 'local_groupmanager') . '</span></td>';
+        echo '<td><span class="gm-action-badge ' . $actionclass . '">' . get_string(
+            'action_' . $log->action,
+            'local_groupmanager'
+        ) . '</span></td>';
         echo '<td>' . ($log->user ? fullname($log->user) : '<em>System</em>') . '</td>';
         echo '<td>' . format_string($log->description) . '</td>';
         echo '</tr>';
     }
-    
+
     echo '</tbody>';
     echo '</table>';
     echo '</div>';

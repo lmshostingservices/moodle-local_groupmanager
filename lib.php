@@ -22,8 +22,6 @@
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-defined('MOODLE_INTERNAL') || die();
-
 /**
  * Determine whether a user is subject to group access restrictions.
  *
@@ -109,21 +107,21 @@ function local_groupmanager_extend_settings_navigation(settings_navigation $sett
     if ($context->contextlevel != CONTEXT_COURSE) {
         return;
     }
-    
+
     $course = get_course($context->instanceid);
     if (!$course || $course->id == SITEID) {
         return;
     }
-    
+
     if (!has_capability('local/groupmanager:view', $context)) {
         return;
     }
-    
+
     $coursenode = $settingsnav->find('courseadmin', navigation_node::TYPE_COURSE);
     if (!$coursenode) {
         return;
     }
-    
+
     $usersnode = $coursenode->find('users', navigation_node::TYPE_CONTAINER);
     if ($usersnode) {
         $url = new moodle_url('/local/groupmanager/index.php', ['courseid' => $course->id]);
@@ -148,19 +146,19 @@ function local_groupmanager_extend_settings_navigation(settings_navigation $sett
  */
 function local_groupmanager_get_user_managed_group($courseid, $userid) {
     global $DB;
-    
+
     $usergroups = groups_get_user_groups($courseid, $userid);
     if (empty($usergroups[0])) {
         return null;
     }
-    
+
     foreach ($usergroups[0] as $groupid) {
         $mg = $DB->get_record('local_groupmanager_groups', ['groupid' => $groupid, 'courseid' => $courseid, 'archived' => 0]);
         if ($mg) {
             return $mg;
         }
     }
-    
+
     return null;
 }
 
@@ -173,48 +171,48 @@ function local_groupmanager_get_user_managed_group($courseid, $userid) {
  */
 function local_groupmanager_user_has_access($courseid, $userid) {
     global $DB;
-    
+
     $context = context_course::instance($courseid);
     if (!local_groupmanager_user_is_affected($context, $userid)) {
         return true;
     }
-    
+
     $mg = local_groupmanager_get_user_managed_group($courseid, $userid);
     if (!$mg) {
         // User not in any managed group - safer default is to deny access
-        // This prevents students escaping restrictions by not being in a group
+        // This prevents students escaping restrictions by not being in a group.
         return false;
     }
-    
+
     if ($mg->manuallock) {
         return false;
     }
-    
+
     $now = time();
-    
+
     if ($now < $mg->startdate) {
         return false;
     }
-    
+
     $enddate = $mg->enddate;
     if (!$enddate && $mg->duration) {
         $enddate = $mg->startdate + ($mg->duration * 86400);
     }
-    
+
     if (!$enddate) {
         return true;
     }
-    
+
     $override = $DB->get_record('local_groupmanager_overrides', [
         'managedgroupid' => $mg->id,
-        'userid' => $userid
+        'userid' => $userid,
     ]);
     if ($override && $override->extendeduntil && $override->extendeduntil > $now) {
         return true;
     }
-    
+
     $graceend = $enddate + ($mg->graceperiod * 86400);
-    
+
     return $now <= $graceend;
 }
 
@@ -228,41 +226,41 @@ function local_groupmanager_calculate_status($group) {
     if ($group->manuallock) {
         return 'locked';
     }
-    
+
     if ($group->archived) {
         return 'archived';
     }
-    
+
     $now = time();
-    
+
     if ($now < $group->startdate) {
         return 'upcoming';
     }
-    
+
     $enddate = $group->enddate;
     if (!$enddate && $group->duration) {
         $enddate = $group->startdate + ($group->duration * 86400);
     }
-    
+
     if (!$enddate) {
         return 'active';
     }
-    
+
     $graceend = $enddate + ($group->graceperiod * 86400);
-    
+
     if ($now > $graceend) {
         return 'completed';
     }
-    
+
     if ($now > $enddate) {
         return 'ending';
     }
-    
+
     $daysremaining = ceil(($enddate - $now) / 86400);
     if ($daysremaining <= 7) {
         return 'ending';
     }
-    
+
     return 'active';
 }
 
@@ -278,7 +276,7 @@ function local_groupmanager_calculate_status($group) {
  */
 function local_groupmanager_log_action($managedgroupid, $courseid, $action, $oldvalue = null, $newvalue = null, $description = '') {
     global $DB, $USER;
-    
+
     $log = new stdClass();
     $log->managedgroupid = $managedgroupid;
     $log->courseid = $courseid;
@@ -289,7 +287,7 @@ function local_groupmanager_log_action($managedgroupid, $courseid, $action, $old
     $log->description = $description;
     $log->ipaddress = getremoteaddr();
     $log->timecreated = time();
-    
+
     $DB->insert_record('local_groupmanager_logs', $log);
 }
 
@@ -308,10 +306,10 @@ function local_groupmanager_status_badge($status) {
         'locked' => 'gm-badge-locked',
         'archived' => 'gm-badge-archived',
     ];
-    
+
     $class = $classes[$status] ?? 'gm-badge-default';
     $label = get_string('status_' . $status, 'local_groupmanager');
-    
+
     return '<span class="gm-status-badge ' . $class . '">' . $label . '</span>';
 }
 
@@ -324,15 +322,15 @@ function local_groupmanager_status_badge($status) {
 function local_groupmanager_output_fragment_group_form($args) {
     global $CFG;
     require_once($CFG->dirroot . '/local/groupmanager/classes/form/group_form.php');
-    
+
     $courseid = $args['courseid'];
     $groupid = $args['groupid'] ?? 0;
-    
+
     $form = new \local_groupmanager\form\group_form(null, [
         'courseid' => $courseid,
         'groupid' => $groupid,
     ]);
-    
+
     return $form->render();
 }
 
@@ -379,16 +377,11 @@ function local_groupmanager_reactivate_user_enrolments($courseid, $userid) {
     }
 }
 
-/**
- * REMOVED: cm_info_dynamic and cm_info_view hooks
- * 
- * These hooks are INEFFECTIVE in Moodle 4.2+ because:
- * 1. Moodle evaluates availability conditions BEFORE these hooks run
- * 2. Course modinfo is cached before visibility hooks execute
- * 3. set_user_visible(false) does not affect course index, mobile views, or completion
- * 
- * The CORRECT solution is to use availability_groupmanager plugin which implements
- * availability\condition::is_available() - this runs BEFORE modinfo is cached.
- * 
- * See: availability/condition/groupmanager/classes/condition.php
- */
+// REMOVED: cm_info_dynamic and cm_info_view hooks
+// These hooks are INEFFECTIVE in Moodle 4.2+ because:
+// 1. Moodle evaluates availability conditions BEFORE these hooks run
+// 2. Course modinfo is cached before visibility hooks execute
+// 3. set_user_visible(false) does not affect course index, mobile views, or completion
+// The CORRECT solution is to use availability_groupmanager plugin which implements
+// Availability\condition::is_available() - this runs BEFORE modinfo is cached.
+// See: availability/condition/groupmanager/classes/condition.php.

@@ -24,201 +24,155 @@
 
 defined('MOODLE_INTERNAL') || die();
 
-$string['pluginname'] = 'Groups Management';
-$string['modulename'] = 'Groups Management';
-
-// Capabilities
-$string['groupmanager:manage'] = 'Manage group availability windows';
-$string['groupmanager:view'] = 'View group availability status';
-$string['groupmanager:override'] = 'Override group availability';
-$string['groupmanager:viewreports'] = 'View group availability reports';
-$string['groupmanager:bypass'] = 'Bypass group availability restrictions';
-
-// Navigation
-$string['managegroups'] = 'Groups Management';
-$string['groupavailability'] = 'Group Availability';
-$string['intakemanagement'] = 'Intake Management';
-
-// Status labels
-$string['status_upcoming'] = 'Upcoming';
-$string['status_active'] = 'Active';
-$string['status_ending'] = 'Ending Soon';
-$string['status_completed'] = 'Completed';
-$string['status_locked'] = 'Locked';
-$string['status_archived'] = 'Archived';
-
-// Table headers
-$string['groupname'] = 'Group Name';
-$string['startdate'] = 'Start Date';
-$string['enddate'] = 'End Date';
-$string['duration'] = 'Duration';
-$string['duration_days'] = '{$a} days';
-$string['status'] = 'Status';
-$string['enrolledusers'] = 'Enrolled';
-$string['actions'] = 'Actions';
-$string['graceperiod'] = 'Grace Period';
-
-// Form labels
-$string['addnewgroup'] = 'Add New Intake Group';
-$string['editgroup'] = 'Edit Intake Group';
-$string['selectgroup'] = 'Select Moodle Group';
-$string['selectgroup_help'] = 'Choose an existing Moodle group to manage, or select "Create new group" to automatically create one. The group will have time-controlled access applied to all its members.';
-$string['createnewgroup'] = 'Create New Group';
-$string['linkexistinggroup'] = 'Link Existing Group';
-$string['intakename'] = 'Intake Name';
-$string['intakename_help'] = 'A descriptive name for this intake period, e.g., "2025 Jan-Mar Intake" or "February 2025 Cohort". This name appears in the management table and student banners.';
-$string['startdate_help'] = 'The date when students in this group will gain access to course content. Before this date, students will see an "Upcoming" banner and content will be restricted based on your visibility setting.';
-$string['enddate_help'] = 'The fixed date when access will end. Leave blank if you prefer to use duration (number of days) instead. If both are set, the end date takes priority.';
-$string['duration_help'] = 'Number of days from the start date until access ends. This is useful for rolling intakes where each student gets the same amount of time. Only used when End Date is not set.';
-$string['graceperiod_help'] = 'Extra days after the end date before content is fully locked. During this grace period, students see an "Ending Soon" warning banner but can still access content to complete their work.';
-$string['visibility'] = 'Content Visibility';
-$string['visibility_hidden'] = 'Hidden (content not visible)';
-$string['visibility_greyed'] = 'Greyed out (visible but inaccessible)';
-$string['visibility_help'] = 'Controls how course content appears to students outside their access window. "Hidden" completely hides locked content. "Greyed out" shows content titles but prevents access, helping students see what\'s coming.';
-
-// Actions
-$string['edit'] = 'Edit';
-$string['lock'] = 'Lock';
-$string['unlock'] = 'Unlock';
-$string['archive'] = 'Archive';
-$string['delete'] = 'Delete';
-$string['viewdetails'] = 'View Details';
-$string['viewauditlog'] = 'View Audit Log';
-$string['exportreport'] = 'Export Report';
-
-// Bulk Import
-$string['bulkimport'] = 'Quick Import';
-$string['bulkimport_desc'] = 'Quickly add existing course groups as managed intakes with default settings.';
-$string['bulkimport_success'] = '{$a} intake group(s) imported successfully. You can edit individual settings as needed.';
-$string['importselected'] = 'Import Selected Groups';
-$string['noavailablegroups'] = 'No available groups to import';
-$string['noavailablegroups_desc'] = 'All existing course groups are already being managed, or no groups exist in this course yet.';
-
-// Override
-$string['manualoverride'] = 'Manual Override';
-$string['overridewarning'] = 'You are overriding cohort availability rules. This action will be logged for audit purposes.';
-$string['overridereason'] = 'Override Reason';
-$string['overridereason_help'] = 'Provide a reason for this override. This will be recorded in the audit log.';
-$string['extendaccess'] = 'Extend Access';
-$string['extenduntil'] = 'Extend Until';
-$string['grantextension'] = 'Grant Extension';
-
-// Student banners
-$string['banner_upcoming'] = 'Your course will open on {$a}';
-$string['banner_upcoming_desc'] = 'You\'ll gain full access on this date.';
-$string['banner_active'] = 'Intake active: {$a}';
-$string['banner_ending'] = 'Your course access ends in {$a} days';
-$string['banner_ending_desc'] = 'Please complete outstanding activities.';
-$string['banner_completed'] = 'This course access period has ended.';
-$string['banner_completed_desc'] = 'Please contact your trainer if you require an extension.';
-$string['banner_locked'] = 'This course is currently locked.';
-$string['banner_locked_desc'] = 'Please contact your administrator for assistance.';
-
-// Trainer view
-$string['activeintake'] = 'Active Intake';
-$string['currentstatus'] = 'Current Status';
-$string['endsdate'] = 'Ends {$a}';
-$string['startsdate'] = 'Starts {$a}';
-$string['noactiveintake'] = 'No active intake';
-
-// Reports
-$string['intakereport'] = 'Intake Report';
-$string['auditlog'] = 'Audit Log';
+$string['access_ended'] = 'Access period has ended';
+$string['access_notstarted'] = 'Access opens on {$a}';
+$string['access_restricted'] = 'Access restricted by group schedule';
+$string['accessintegrity'] = 'Access Integrity';
 $string['accesstimeline'] = 'Access Timeline';
-$string['compliancereport'] = 'Compliance Report';
-$string['exportcsv'] = 'Export CSV';
-$string['exportpdf'] = 'Export PDF';
-
-// Audit log actions
-$string['action_created'] = 'Group created';
-$string['action_updated'] = 'Group updated';
-$string['action_status_changed'] = 'Status changed';
-$string['action_locked'] = 'Group locked';
-$string['action_unlocked'] = 'Group unlocked';
 $string['action_archived'] = 'Group archived';
+$string['action_created'] = 'Group created';
+$string['action_dates_changed'] = 'Dates changed';
 $string['action_extension_granted'] = 'Extension granted';
 $string['action_extension_removed'] = 'Extension removed';
-$string['action_dates_changed'] = 'Dates changed';
-
-// Compliance
-$string['compliancestatus'] = 'Compliance Status';
-$string['accessintegrity'] = 'Access Integrity';
-$string['noearlyaccess'] = 'No early access incidents';
-$string['nolateaccess'] = 'No late access incidents';
-$string['overridecount'] = '{$a} override(s) applied';
-$string['auditready'] = 'Audit Ready';
-
-// Errors
-$string['error_nogroupselected'] = 'Please select a group';
-$string['error_invaliddate'] = 'Invalid date';
-$string['error_endbeforestart'] = 'End date must be after start date';
-$string['error_groupalreadymanaged'] = 'This group is already managed';
-$string['error_cannotdelete'] = 'Cannot delete group with enrolled students';
-
-// Messages
-$string['groupcreated'] = 'Intake group created successfully';
-$string['groupupdated'] = 'Intake group updated successfully';
-$string['grouplocked'] = 'Group has been locked';
-$string['groupunlocked'] = 'Group has been unlocked';
-$string['grouparchived'] = 'Group has been archived';
-$string['extensiongranted'] = 'Extension granted successfully';
-
-// Settings
-$string['settings'] = 'Groups Management Settings';
-$string['defaultgraceperiod'] = 'Default Grace Period';
-$string['defaultgraceperiod_desc'] = 'Default number of days to allow after end date before full lockout.';
-$string['defaultvisibility'] = 'Default Visibility Mode';
-$string['defaultvisibility_desc'] = 'How content should appear to students outside the access window by default.';
-$string['autosuspend'] = 'Auto-Suspend Expired Students';
-$string['autosuspend_desc'] = 'When enabled, the nightly cron task will automatically suspend the Moodle enrolment of any student whose group access period (including grace period) has ended. Suspended students remain enrolled in Moodle but are hidden from the active participants list. Their enrolment is automatically re-activated if their access period is extended via an individual override or the group end date is pushed forward.';
-$string['enablenotifications'] = 'Enable Notifications';
-$string['enablenotifications_desc'] = 'Send email notifications for intake events.';
-$string['notifybeforeend'] = 'Notify Days Before End';
-$string['notifybeforeend_desc'] = 'Number of days before intake ends to send warning notification.';
-
-// Task
-$string['task_updatestatus'] = 'Update group availability status';
-
-// Activity access restriction messages (shown when activities are hidden/greyed)
-$string['access_notstarted'] = 'Access opens on {$a}';
-$string['access_ended'] = 'Access period has ended';
-$string['access_restricted'] = 'Access restricted by group schedule';
-
-// Debugging
-$string['debugging'] = 'Debugging';
-$string['debugging_desc'] = 'Enable debug mode to troubleshoot activity visibility issues. Debug output appears in PHP error logs and on-screen when Developer debugging is enabled in Moodle.';
-$string['debug_mode'] = 'Enable Debug Mode';
-$string['debug_mode_desc'] = 'When enabled, detailed logs are written for each activity showing: user group membership, access check results, dates, and restriction actions. Check your PHP error log or enable Developer debugging in Site Administration > Development > Debugging.';
-
-// Privacy
-$string['privacy:metadata:local_groupmanager_logs'] = 'Audit log of group availability changes';
-$string['privacy:metadata:local_groupmanager_logs:userid'] = 'User who made the change';
-$string['privacy:metadata:local_groupmanager_logs:action'] = 'The action performed';
-$string['privacy:metadata:local_groupmanager_logs:timecreated'] = 'When the action occurred';
-$string['privacy:metadata:local_groupmanager_overrides'] = 'Individual student access overrides';
-$string['privacy:metadata:local_groupmanager_overrides:userid'] = 'Student receiving the override';
-$string['privacy:metadata:local_groupmanager_overrides:reason'] = 'Reason for the override';
-
-// Unlock verification
-$string['unlock_required'] = 'This plugin requires 1000 AI credits to unlock. Please visit your AI Grader dashboard at lms-labs.com to unlock this plugin.';
-
-// API Credentials
-$string['apicredentials'] = 'API Credentials';
-$string['apicredentials_desc'] = 'Enter your AI Grader credentials to enable plugin unlock verification. These credentials are available from your AI Grader dashboard at lms-labs.com.';
-$string['siteid'] = 'Site ID';
-$string['siteid_desc'] = 'Your unique Site ID from the AI Grader dashboard.';
-$string['apikey'] = 'API Key';
-$string['apikey_desc'] = 'Your API Key from the AI Grader dashboard.';
-$string['centralconfig_fallback'] = '(Fallback - Central Config takes priority if installed)';
-
-// Roles subject to restrictions
-$string['affected_roles_heading'] = 'Roles Subject to Restrictions';
-$string['affected_roles_heading_desc'] = 'Choose which Moodle roles are subject to group access restrictions (banners, content blocking, auto-suspend, and cron checks). Roles not ticked here bypass all restrictions. Default: Students only.';
-$string['affect_student'] = 'Students';
-$string['affect_student_desc'] = 'Students (role: student) are subject to group start/end date restrictions and access banners.';
-$string['affect_teacher'] = 'Non-Editing Teachers';
-$string['affect_teacher_desc'] = 'Non-Editing Teachers (role: teacher) are subject to group access restrictions. Tick this if non-editing teachers should see banners and be blocked when a group period has ended.';
+$string['action_locked'] = 'Group locked';
+$string['action_status_changed'] = 'Status changed';
+$string['action_unlocked'] = 'Group unlocked';
+$string['action_updated'] = 'Group updated';
+$string['actions'] = 'Actions';
+$string['activeintake'] = 'Active Intake';
+$string['addnewgroup'] = 'Add New Intake Group';
 $string['affect_editingteacher'] = 'Editing Teachers';
 $string['affect_editingteacher_desc'] = 'Editing Teachers (role: editingteacher) are subject to group access restrictions. Leave unticked to allow editing teachers to access courses freely regardless of group dates.';
 $string['affect_manager'] = 'Managers';
 $string['affect_manager_desc'] = 'Managers (role: manager) are subject to group access restrictions. It is recommended to leave this unticked so managers can always access courses for administrative purposes.';
+$string['affect_student'] = 'Students';
+$string['affect_student_desc'] = 'Students (role: student) are subject to group start/end date restrictions and access banners.';
+$string['affect_teacher'] = 'Non-Editing Teachers';
+$string['affect_teacher_desc'] = 'Non-Editing Teachers (role: teacher) are subject to group access restrictions. Tick this if non-editing teachers should see banners and be blocked when a group period has ended.';
+$string['affected_roles_heading'] = 'Roles Subject to Restrictions';
+$string['affected_roles_heading_desc'] = 'Choose which Moodle roles are subject to group access restrictions (banners, content blocking, auto-suspend, and cron checks). Roles not ticked here bypass all restrictions. Default: Students only.';
+$string['apicredentials'] = 'API Credentials';
+$string['apicredentials_desc'] = 'Enter your AI Grader credentials to enable plugin unlock verification. These credentials are available from your AI Grader dashboard at lms-labs.com.';
+$string['apikey'] = 'API Key';
+$string['apikey_desc'] = 'Your API Key from the AI Grader dashboard.';
+$string['archive'] = 'Archive';
+$string['auditlog'] = 'Audit Log';
+$string['auditready'] = 'Audit Ready';
+$string['autosuspend'] = 'Auto-Suspend Expired Students';
+$string['autosuspend_desc'] = 'When enabled, the nightly cron task will automatically suspend the Moodle enrolment of any student whose group access period (including grace period) has ended. Suspended students remain enrolled in Moodle but are hidden from the active participants list. Their enrolment is automatically re-activated if their access period is extended via an individual override or the group end date is pushed forward.';
+$string['banner_active'] = 'Intake active: {$a}';
+$string['banner_completed'] = 'This course access period has ended.';
+$string['banner_completed_desc'] = 'Please contact your trainer if you require an extension.';
+$string['banner_ending'] = 'Your course access ends in {$a} days';
+$string['banner_ending_desc'] = 'Please complete outstanding activities.';
+$string['banner_locked'] = 'This course is currently locked.';
+$string['banner_locked_desc'] = 'Please contact your administrator for assistance.';
+$string['banner_upcoming'] = 'Your course will open on {$a}';
+$string['banner_upcoming_desc'] = 'You\'ll gain full access on this date.';
+$string['bulkimport'] = 'Quick Import';
+$string['bulkimport_desc'] = 'Quickly add existing course groups as managed intakes with default settings.';
+$string['bulkimport_success'] = '{$a} intake group(s) imported successfully. You can edit individual settings as needed.';
+$string['centralconfig_fallback'] = '(Fallback - Central Config takes priority if installed)';
+$string['compliancereport'] = 'Compliance Report';
+$string['compliancestatus'] = 'Compliance Status';
+$string['createnewgroup'] = 'Create New Group';
+$string['currentstatus'] = 'Current Status';
+$string['debug_mode'] = 'Enable Debug Mode';
+$string['debug_mode_desc'] = 'When enabled, detailed logs are written for each activity showing: user group membership, access check results, dates, and restriction actions. Check your PHP error log or enable Developer debugging in Site Administration > Development > Debugging.';
+$string['debugging'] = 'Debugging';
+$string['debugging_desc'] = 'Enable debug mode to troubleshoot activity visibility issues. Debug output appears in PHP error logs and on-screen when Developer debugging is enabled in Moodle.';
+$string['defaultgraceperiod'] = 'Default Grace Period';
+$string['defaultgraceperiod_desc'] = 'Default number of days to allow after end date before full lockout.';
+$string['defaultvisibility'] = 'Default Visibility Mode';
+$string['defaultvisibility_desc'] = 'How content should appear to students outside the access window by default.';
+$string['delete'] = 'Delete';
+$string['duration'] = 'Duration';
+$string['duration_days'] = '{$a} days';
+$string['duration_help'] = 'Number of days from the start date until access ends. This is useful for rolling intakes where each student gets the same amount of time. Only used when End Date is not set.';
+$string['edit'] = 'Edit';
+$string['editgroup'] = 'Edit Intake Group';
+$string['enablenotifications'] = 'Enable Notifications';
+$string['enablenotifications_desc'] = 'Send email notifications for intake events.';
+$string['enddate'] = 'End Date';
+$string['enddate_help'] = 'The fixed date when access will end. Leave blank if you prefer to use duration (number of days) instead. If both are set, the end date takes priority.';
+$string['endsdate'] = 'Ends {$a}';
+$string['enrolledusers'] = 'Enrolled';
+$string['error_cannotdelete'] = 'Cannot delete group with enrolled students';
+$string['error_endbeforestart'] = 'End date must be after start date';
+$string['error_groupalreadymanaged'] = 'This group is already managed';
+$string['error_invaliddate'] = 'Invalid date';
+$string['error_nogroupselected'] = 'Please select a group';
+$string['exportcsv'] = 'Export CSV';
+$string['exportpdf'] = 'Export PDF';
+$string['exportreport'] = 'Export Report';
+$string['extendaccess'] = 'Extend Access';
+$string['extenduntil'] = 'Extend Until';
+$string['extensiongranted'] = 'Extension granted successfully';
+$string['graceperiod'] = 'Grace Period';
+$string['graceperiod_help'] = 'Extra days after the end date before content is fully locked. During this grace period, students see an "Ending Soon" warning banner but can still access content to complete their work.';
+$string['grantextension'] = 'Grant Extension';
+$string['grouparchived'] = 'Group has been archived';
+$string['groupavailability'] = 'Group Availability';
+$string['groupcreated'] = 'Intake group created successfully';
+$string['grouplocked'] = 'Group has been locked';
+$string['groupmanager:bypass'] = 'Bypass group availability restrictions';
+$string['groupmanager:manage'] = 'Manage group availability windows';
+$string['groupmanager:override'] = 'Override group availability';
+$string['groupmanager:view'] = 'View group availability status';
+$string['groupmanager:viewreports'] = 'View group availability reports';
+$string['groupname'] = 'Group Name';
+$string['groupunlocked'] = 'Group has been unlocked';
+$string['groupupdated'] = 'Intake group updated successfully';
+$string['importselected'] = 'Import Selected Groups';
+$string['intakemanagement'] = 'Intake Management';
+$string['intakename'] = 'Intake Name';
+$string['intakename_help'] = 'A descriptive name for this intake period, e.g., "2025 Jan-Mar Intake" or "February 2025 Cohort". This name appears in the management table and student banners.';
+$string['intakereport'] = 'Intake Report';
+$string['linkexistinggroup'] = 'Link Existing Group';
+$string['lock'] = 'Lock';
+$string['managegroups'] = 'Groups Management';
+$string['manualoverride'] = 'Manual Override';
+$string['modulename'] = 'Groups Management';
+$string['noactiveintake'] = 'No active intake';
+$string['noavailablegroups'] = 'No available groups to import';
+$string['noavailablegroups_desc'] = 'All existing course groups are already being managed, or no groups exist in this course yet.';
+$string['noearlyaccess'] = 'No early access incidents';
+$string['nolateaccess'] = 'No late access incidents';
+$string['notifybeforeend'] = 'Notify Days Before End';
+$string['notifybeforeend_desc'] = 'Number of days before intake ends to send warning notification.';
+$string['overridecount'] = '{$a} override(s) applied';
+$string['overridereason'] = 'Override Reason';
+$string['overridereason_help'] = 'Provide a reason for this override. This will be recorded in the audit log.';
+$string['overridewarning'] = 'You are overriding cohort availability rules. This action will be logged for audit purposes.';
+$string['pluginname'] = 'Groups Management';
+$string['privacy:metadata:local_groupmanager_logs'] = 'Audit log of group availability changes';
+$string['privacy:metadata:local_groupmanager_logs:action'] = 'The action performed';
+$string['privacy:metadata:local_groupmanager_logs:timecreated'] = 'When the action occurred';
+$string['privacy:metadata:local_groupmanager_logs:userid'] = 'User who made the change';
+$string['privacy:metadata:local_groupmanager_overrides'] = 'Individual student access overrides';
+$string['privacy:metadata:local_groupmanager_overrides:reason'] = 'Reason for the override';
+$string['privacy:metadata:local_groupmanager_overrides:userid'] = 'Student receiving the override';
+$string['selectgroup'] = 'Select Moodle Group';
+$string['selectgroup_help'] = 'Choose an existing Moodle group to manage, or select "Create new group" to automatically create one. The group will have time-controlled access applied to all its members.';
+$string['settings'] = 'Groups Management Settings';
+$string['siteid'] = 'Site ID';
+$string['siteid_desc'] = 'Your unique Site ID from the AI Grader dashboard.';
+$string['startdate'] = 'Start Date';
+$string['startdate_help'] = 'The date when students in this group will gain access to course content. Before this date, students will see an "Upcoming" banner and content will be restricted based on your visibility setting.';
+$string['startsdate'] = 'Starts {$a}';
+$string['status'] = 'Status';
+$string['status_active'] = 'Active';
+$string['status_archived'] = 'Archived';
+$string['status_completed'] = 'Completed';
+$string['status_ending'] = 'Ending Soon';
+$string['status_locked'] = 'Locked';
+$string['status_upcoming'] = 'Upcoming';
+$string['task_updatestatus'] = 'Update group availability status';
+$string['unlock'] = 'Unlock';
+$string['unlock_required'] = 'This plugin requires 1000 AI credits to unlock. Please visit your AI Grader dashboard at lms-labs.com to unlock this plugin.';
+$string['viewauditlog'] = 'View Audit Log';
+$string['viewdetails'] = 'View Details';
+$string['visibility'] = 'Content Visibility';
+$string['visibility_greyed'] = 'Greyed out (visible but inaccessible)';
+$string['visibility_help'] = 'Controls how course content appears to students outside their access window. "Hidden" completely hides locked content. "Greyed out" shows content titles but prevents access, helping students see what\'s coming.';
+$string['visibility_hidden'] = 'Hidden (content not visible)';

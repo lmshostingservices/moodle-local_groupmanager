@@ -23,8 +23,6 @@ use core_privacy\local\request\contextlist;
 use core_privacy\local\request\userlist;
 use core_privacy\local\request\writer;
 
-defined('MOODLE_INTERNAL') || die();
-
 /**
  * Privacy provider for local_groupmanager.
  *
@@ -34,8 +32,8 @@ defined('MOODLE_INTERNAL') || die();
  */
 class provider implements
     \core_privacy\local\metadata\provider,
-    \core_privacy\local\request\plugin\provider,
-    \core_privacy\local\request\core_userlist_provider {
+    \core_privacy\local\request\core_userlist_provider,
+    \core_privacy\local\request\plugin\provider {
     /**
      * Returns metadata about this plugin's data storage.
      *
@@ -96,7 +94,7 @@ class provider implements
         $sql = "SELECT DISTINCT userid FROM {local_groupmanager_logs} WHERE courseid = :courseid";
         $userlist->add_from_sql('userid', $sql, ['courseid' => $context->instanceid]);
 
-        $sql = "SELECT DISTINCT o.userid 
+        $sql = "SELECT DISTINCT o.userid
                 FROM {local_groupmanager_overrides} o
                 JOIN {local_groupmanager_groups} g ON g.id = o.managedgroupid
                 WHERE g.courseid = :courseid";
@@ -120,7 +118,7 @@ class provider implements
 
             $logs = $DB->get_records('local_groupmanager_logs', [
                 'courseid' => $context->instanceid,
-                'userid' => $userid
+                'userid' => $userid,
             ]);
 
             if ($logs) {
@@ -130,7 +128,7 @@ class provider implements
                 );
             }
 
-            $sql = "SELECT o.* 
+            $sql = "SELECT o.*
                     FROM {local_groupmanager_overrides} o
                     JOIN {local_groupmanager_groups} g ON g.id = o.managedgroupid
                     WHERE g.courseid = :courseid AND o.userid = :userid";
@@ -161,7 +159,7 @@ class provider implements
 
         $groups = $DB->get_fieldset_select('local_groupmanager_groups', 'id', 'courseid = ?', [$context->instanceid]);
         if ($groups) {
-            list($insql, $params) = $DB->get_in_or_equal($groups);
+            [$insql, $params] = $DB->get_in_or_equal($groups);
             $DB->delete_records_select('local_groupmanager_overrides', "managedgroupid $insql", $params);
         }
     }
@@ -183,11 +181,11 @@ class provider implements
 
             $DB->delete_records('local_groupmanager_logs', [
                 'courseid' => $context->instanceid,
-                'userid' => $userid
+                'userid' => $userid,
             ]);
 
-            $sql = "DELETE FROM {local_groupmanager_overrides} 
-                    WHERE userid = :userid 
+            $sql = "DELETE FROM {local_groupmanager_overrides}
+                    WHERE userid = :userid
                     AND managedgroupid IN (SELECT id FROM {local_groupmanager_groups} WHERE courseid = :courseid)";
             $DB->execute($sql, ['userid' => $userid, 'courseid' => $context->instanceid]);
         }
@@ -211,18 +209,24 @@ class provider implements
             return;
         }
 
-        list($usersql, $userparams) = $DB->get_in_or_equal($userids, SQL_PARAMS_NAMED);
+        [$usersql, $userparams] = $DB->get_in_or_equal($userids, SQL_PARAMS_NAMED);
 
         $params = array_merge($userparams, ['courseid' => $context->instanceid]);
-        $DB->delete_records_select('local_groupmanager_logs', 
-            "courseid = :courseid AND userid $usersql", $params);
+        $DB->delete_records_select(
+            'local_groupmanager_logs',
+            "courseid = :courseid AND userid $usersql",
+            $params
+        );
 
         $groups = $DB->get_fieldset_select('local_groupmanager_groups', 'id', 'courseid = ?', [$context->instanceid]);
         if ($groups) {
-            list($groupsql, $groupparams) = $DB->get_in_or_equal($groups, SQL_PARAMS_NAMED);
+            [$groupsql, $groupparams] = $DB->get_in_or_equal($groups, SQL_PARAMS_NAMED);
             $params = array_merge($userparams, $groupparams);
-            $DB->delete_records_select('local_groupmanager_overrides', 
-                "managedgroupid $groupsql AND userid $usersql", $params);
+            $DB->delete_records_select(
+                'local_groupmanager_overrides',
+                "managedgroupid $groupsql AND userid $usersql",
+                $params
+            );
         }
     }
 }

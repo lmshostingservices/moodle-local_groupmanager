@@ -25,21 +25,35 @@
 
 namespace local_groupmanager;
 
-defined('MOODLE_INTERNAL') || die();
-
+/**
+ * Unlock verifier.
+ *
+ * @package    local_groupmanager
+ */
 class unlock_verifier {
-    
+    /** @var string Plugin id. */
     const PLUGIN_ID = 'groupmanager';
+    /** @var int Credits required. */
     const CREDITS_REQUIRED = 1000;
+    /** @var string Api url. */
     const API_URL = 'https://lms-labs.com/api/plugin-unlock/verify';
+    /** @var string Unlock url. */
     const UNLOCK_URL = 'https://lms-labs.com/api/plugin-unlock';
+    /** @var string Cache key. */
     const CACHE_KEY = 'local_groupmanager_unlocked';
+    /** @var int Cache duration. */
     const CACHE_DURATION = 86400; // 24 hours for positive results only
+    /** @var string Perm key. */
     const PERM_KEY = 'unlocked_permanently';
 
+    /**
+     * Is unlocked.
+     *
+     * @return bool
+     */
     public static function is_unlocked(): bool {
         // 1. Permanent DB flag — written once when API first confirms unlocked=true.
-        //    Survives all cache purges, Moodle upgrades, and plugin reinstalls indefinitely.
+        // Survives all cache purges, Moodle upgrades, and plugin reinstalls indefinitely.
         $permanent = get_config('local_groupmanager', self::PERM_KEY);
         if ($permanent === '1') {
             return true;
@@ -59,8 +73,8 @@ class unlock_verifier {
         $result = self::verify_with_api();
 
         if (!$result['unlocked'] && $result['has_credentials'] && $result['has_credits']) {
-            $autoUnlockResult = self::auto_unlock();
-            if ($autoUnlockResult) {
+            $autounlockresult = self::auto_unlock();
+            if ($autounlockresult) {
                 $result['unlocked'] = true;
             }
         }
@@ -79,20 +93,28 @@ class unlock_verifier {
 
         return $result['unlocked'];
     }
-    
+
+    /**
+     * Clear cache.
+     */
     public static function clear_cache(): void {
         $cache = \cache::make('core', 'config');
         $cache->delete(self::CACHE_KEY);
     }
-    
+
+    /**
+     * Verify with api.
+     *
+     * @return array
+     */
     private static function verify_with_api(): array {
         global $CFG;
         $credentials = self::get_credentials();
-        
+
         if (empty($credentials['siteid']) || empty($credentials['apikey'])) {
             return ['unlocked' => false, 'has_credentials' => false, 'has_credits' => false];
         }
-        
+
         require_once($CFG->libdir . '/filelib.php');
         $curl = new \curl();
         $curl->setopt(['CURLOPT_TIMEOUT' => 10, 'CURLOPT_CONNECTTIMEOUT' => 5]);
@@ -103,30 +125,35 @@ class unlock_verifier {
             'apiKey'   => $credentials['apikey'],
         ]);
         $httpcode = (int)($curl->info['http_code'] ?? 0);
-        
+
         if ($httpcode !== 200 || empty($response)) {
-            // SECURITY: Fail-closed - deny access if API unreachable
+            // SECURITY: Fail-closed - deny access if API unreachable.
             return ['unlocked' => false, 'has_credentials' => true, 'has_credits' => false];
         }
-        
+
         $data = json_decode($response, true);
         $credits = isset($data['credits']) ? (int)$data['credits'] : 0;
-        
+
         return [
             'unlocked' => !empty($data['unlocked']),
             'has_credentials' => true,
             'has_credits' => ($credits >= self::CREDITS_REQUIRED) || ($credits === -1),
         ];
     }
-    
+
+    /**
+     * Auto unlock.
+     *
+     * @return bool
+     */
     private static function auto_unlock(): bool {
         global $CFG;
         $credentials = self::get_credentials();
-        
+
         if (empty($credentials['siteid']) || empty($credentials['apikey'])) {
             return false;
         }
-        
+
         require_once($CFG->libdir . '/filelib.php');
         $curl = new \curl();
         $curl->setopt([
@@ -143,34 +170,42 @@ class unlock_verifier {
 
         $response = $curl->post(self::UNLOCK_URL, $postdata);
         $httpcode  = (int)($curl->info['http_code'] ?? 0);
-        
+
         if ($httpcode === 200 && !empty($response)) {
             $data = json_decode($response, true);
             return !empty($data['success']);
         }
-        
+
         return false;
     }
-    
+
+    /**
+     * Get credentials.
+     *
+     * @return array
+     */
     private static function get_credentials(): array {
         $siteid = '';
         $apikey = '';
-        
+
         if (class_exists('\\local_aiconfig\\config')) {
             $siteid = \local_aiconfig\config::get_site_id();
             $apikey = \local_aiconfig\config::get_api_key();
         }
-        
+
         if (empty($siteid)) {
             $siteid = get_config('local_groupmanager', 'siteid');
         }
         if (empty($apikey)) {
             $apikey = get_config('local_groupmanager', 'apikey');
         }
-        
+
         return ['siteid' => $siteid ?: '', 'apikey' => $apikey ?: ''];
     }
-    
+
+    /**
+     * Show unlock notice.
+     */
     public static function show_unlock_notice(): void {
         $message = get_string('unlock_required', 'local_groupmanager');
         if (empty($message) || $message === '[[unlock_required]]') {
@@ -179,7 +214,12 @@ class unlock_verifier {
         }
         \core\notification::warning($message);
     }
-    
+
+    /**
+     * Check and notify.
+     *
+     * @return bool
+     */
     public static function check_and_notify(): bool {
         if (self::is_unlocked()) {
             return true;

@@ -37,7 +37,7 @@ $PAGE->set_url('/local/groupmanager/report.php', ['courseid' => $courseid]);
 $PAGE->set_context($context);
 $PAGE->set_pagelayout('incourse');
 $PAGE->set_title(get_string('compliancereport', 'local_groupmanager'));
-// Set empty heading - plugin has its own custom header in content
+// Set empty heading - plugin has its own custom header in content.
 $PAGE->set_heading('');
 
 $PAGE->requires->css('/local/groupmanager/styles.css');
@@ -47,11 +47,12 @@ $groups = $DB->get_records('local_groupmanager_groups', ['courseid' => $courseid
 foreach ($groups as $g) {
     $g->membercount = $DB->count_records('groups_members', ['groupid' => $g->groupid]);
     $g->overridecount = $DB->count_records('local_groupmanager_overrides', ['managedgroupid' => $g->id]);
-    $g->lockcount = $DB->count_records_select('local_groupmanager_logs', 
-        'managedgroupid = ? AND action IN (?, ?)', 
+    $g->lockcount = $DB->count_records_select(
+        'local_groupmanager_logs',
+        'managedgroupid = ? AND action IN (?, ?)',
         [$g->id, 'locked', 'unlocked']
     );
-    
+
     $enddate = $g->enddate;
     if (!$enddate && $g->duration) {
         $enddate = $g->startdate + ($g->duration * 86400);
@@ -62,22 +63,22 @@ foreach ($groups as $g) {
 if ($download === 'csv') {
     header('Content-Type: text/csv');
     header('Content-Disposition: attachment; filename="compliance_report_' . date('Y-m-d') . '.csv"');
-    
+
     $out = fopen('php://output', 'w');
     fputcsv($out, [
-        'Intake Name', 
-        'Start Date', 
-        'End Date', 
-        'Status', 
-        'Students', 
-        'Overrides', 
+        'Intake Name',
+        'Start Date',
+        'End Date',
+        'Status',
+        'Students',
+        'Overrides',
         'Lock Events',
-        'Compliance Status'
+        'Compliance Status',
     ]);
-    
+
     foreach ($groups as $g) {
         $compliancestatus = ($g->overridecount == 0 && $g->lockcount == 0) ? 'Fully Compliant' : 'Reviewed Required';
-        
+
         fputcsv($out, [
             $g->name,
             userdate($g->startdate, '%Y-%m-%d'),
@@ -86,10 +87,10 @@ if ($download === 'csv') {
             $g->membercount,
             $g->overridecount,
             $g->lockcount,
-            $compliancestatus
+            $compliancestatus,
         ]);
     }
-    
+
     fclose($out);
     exit;
 }
@@ -100,7 +101,9 @@ echo '<div class="gm-container">';
 
 echo '<div class="gm-form-header">';
 echo '<a href="' . (new moodle_url('/local/groupmanager/index.php', ['courseid' => $courseid]))->out() . '" class="gm-back-link">';
-echo '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>';
+echo '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"' .
+    ' stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line' .
+    ' x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>';
 echo ' Back to Groups Management';
 echo '</a>';
 echo '<h2>' . get_string('compliancereport', 'local_groupmanager') . '</h2>';
@@ -114,8 +117,12 @@ echo '<div class="gm-meta-item"><strong>Generated:</strong> ' . userdate(time(),
 echo '<div class="gm-meta-item"><strong>Total Intakes:</strong> ' . count($groups) . '</div>';
 echo '</div>';
 echo '<div class="gm-header-actions">';
-echo '<a href="' . (new moodle_url('/local/groupmanager/report.php', ['courseid' => $courseid, 'download' => 'csv']))->out() . '" class="btn btn-primary">';
-echo '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 6px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>';
+echo '<a href="' . (new moodle_url('/local/groupmanager/report.php', ['courseid' => $courseid, 'download' => 'csv']))->out()
+    . '" class="btn btn-primary">';
+echo '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"' .
+    ' stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"' .
+    ' style="margin-right: 6px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline' .
+    ' points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>';
 echo get_string('exportcsv', 'local_groupmanager');
 echo '</a>';
 echo '</div>';
@@ -158,7 +165,7 @@ if (empty($groups)) {
     echo '</div>';
 } else {
     echo '<h3 class="gm-section-title">Intake Details</h3>';
-    
+
     echo '<div class="gm-table-container">';
     echo '<table class="gm-table">';
     echo '<thead>';
@@ -172,10 +179,10 @@ if (empty($groups)) {
     echo '</tr>';
     echo '</thead>';
     echo '<tbody>';
-    
+
     foreach ($groups as $g) {
         $isclean = ($g->overridecount == 0 && $g->lockcount == 0);
-        
+
         echo '<tr>';
         echo '<td><strong>' . format_string($g->name) . '</strong></td>';
         echo '<td>';
@@ -195,19 +202,25 @@ if (empty($groups)) {
         echo '<td>';
         if ($isclean) {
             echo '<span class="gm-compliance-badge gm-compliance-clean">';
-            echo '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>';
+            echo '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24"' .
+                ' fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"' .
+                ' stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4' .
+                ' 12 14.01 9 11.01"/></svg>';
             echo ' Audit Ready';
             echo '</span>';
         } else {
             echo '<span class="gm-compliance-badge gm-compliance-review">';
-            echo '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>';
+            echo '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24"' .
+                ' fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"' .
+                ' stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12"' .
+                ' y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>';
             echo ' Review Required';
             echo '</span>';
         }
         echo '</td>';
         echo '</tr>';
     }
-    
+
     echo '</tbody>';
     echo '</table>';
     echo '</div>';
@@ -218,8 +231,10 @@ echo '<h4>AVETMISS / RTO Compliance Notes</h4>';
 echo '<ul>';
 echo '<li><strong>Access Period:</strong> Defines when students had access to course content (training period for AVETMISS).</li>';
 echo '<li><strong>Overrides:</strong> Any manual extensions or access changes are logged for audit purposes.</li>';
-echo '<li><strong>Audit Ready:</strong> Intakes with no overrides or manual interventions meet standard compliance requirements.</li>';
-echo '<li><strong>Review Required:</strong> Intakes with overrides should have documented justification available for auditors.</li>';
+echo '<li><strong>Audit Ready:</strong> Intakes with no overrides or manual interventions meet standard' .
+    ' compliance requirements.</li>';
+echo '<li><strong>Review Required:</strong> Intakes with overrides should have documented justification' .
+    ' available for auditors.</li>';
 echo '</ul>';
 echo '</div>';
 

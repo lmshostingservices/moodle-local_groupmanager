@@ -22,8 +22,6 @@
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-defined('MOODLE_INTERNAL') || die();
-
 /**
  * Uninstall procedure.
  *
@@ -31,8 +29,8 @@ defined('MOODLE_INTERNAL') || die();
  */
 function xmldb_local_groupmanager_uninstall() {
     global $DB;
-    
-    // Tables are automatically dropped by Moodle via install.xml
-    
+
+    // Tables are automatically dropped by Moodle via install.xml.
+
     return true;
 }

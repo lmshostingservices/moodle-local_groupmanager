@@ -39,7 +39,7 @@ $PAGE->set_url('/local/groupmanager/bulkimport.php', ['courseid' => $courseid]);
 $PAGE->set_context($context);
 $PAGE->set_pagelayout('incourse');
 $PAGE->set_title(get_string('bulkimport', 'local_groupmanager'));
-// Set empty heading - plugin has its own custom header in content
+// Set empty heading - plugin has its own custom header in content.
 $PAGE->set_heading('');
 
 $PAGE->requires->css('/local/groupmanager/styles.css');
@@ -56,25 +56,25 @@ foreach ($allgroups as $g) {
 
 if ($confirm && !empty(optional_param_array('selectedgroups', [], PARAM_INT))) {
     require_sesskey();
-    
+
     $selectedids = optional_param_array('selectedgroups', [], PARAM_INT);
     $starttimestamp = optional_param('startdate', 0, PARAM_INT);
     $endtimestamp   = optional_param('enddate', 0, PARAM_INT);
     if (!$starttimestamp) {
-        $starttimestamp = mktime(0, 0, 0, date('n'), date('j'), date('Y')); // today midnight
+        $starttimestamp = mktime(0, 0, 0, date('n'), date('j'), date('Y')); // Today midnight.
     }
-    
+
     $now = time();
     $importcount = 0;
-    
+
     foreach ($selectedids as $groupid) {
         $groupid = (int)$groupid;
         if (!isset($availablegroups[$groupid])) {
             continue;
         }
-        
+
         $group = $availablegroups[$groupid];
-        
+
         $record = new stdClass();
         $record->courseid = $courseid;
         $record->groupid = $groupid;
@@ -90,17 +90,21 @@ if ($confirm && !empty(optional_param_array('selectedgroups', [], PARAM_INT))) {
         $record->timecreated = $now;
         $record->timemodified = $now;
         $record->status = local_groupmanager_calculate_status($record);
-        
+
         $newid = $DB->insert_record('local_groupmanager_groups', $record);
-        
-        local_groupmanager_log_action($newid, $courseid, 'created', null, 
+
+        local_groupmanager_log_action(
+            $newid,
+            $courseid,
+            'created',
+            null,
             ['name' => $record->name, 'startdate' => $record->startdate, 'source' => 'bulk_import'],
             'Group created via bulk import'
         );
-        
+
         $importcount++;
     }
-    
+
     redirect(
         new moodle_url('/local/groupmanager/index.php', ['courseid' => $courseid]),
         get_string('bulkimport_success', 'local_groupmanager', $importcount),
@@ -115,7 +119,9 @@ echo '<div class="gm-container">';
 
 echo '<div class="gm-form-header">';
 echo '<a href="' . (new moodle_url('/local/groupmanager/index.php', ['courseid' => $courseid]))->out() . '" class="gm-back-link">';
-echo '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>';
+echo '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"' .
+    ' stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line' .
+    ' x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>';
 echo ' Back to Groups Management';
 echo '</a>';
 echo '<h2>' . get_string('bulkimport', 'local_groupmanager') . '</h2>';
@@ -125,17 +131,21 @@ echo '</div>';
 if (empty($availablegroups)) {
     echo '<div class="gm-empty-state">';
     echo '<div class="gm-empty-icon">';
-    echo '<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>';
+    echo '<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none"' .
+        ' stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path' .
+        ' d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22' .
+        ' 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>';
     echo '</div>';
     echo '<h3>' . get_string('noavailablegroups', 'local_groupmanager') . '</h3>';
     echo '<p>' . get_string('noavailablegroups_desc', 'local_groupmanager') . '</p>';
-    echo '<a href="' . (new moodle_url('/local/groupmanager/index.php', ['courseid' => $courseid]))->out() . '" class="btn btn-secondary">Back to Groups</a>';
+    echo '<a href="' . (new moodle_url('/local/groupmanager/index.php', ['courseid' => $courseid]))->out() .
+        '" class="btn btn-secondary">Back to Groups</a>';
     echo '</div>';
 } else {
     echo '<form method="post" action="">';
     echo '<input type="hidden" name="sesskey" value="' . sesskey() . '">';
     echo '<input type="hidden" name="confirm" value="1">';
-    
+
     $todayval = date('Y-m-d');
     echo '<div class="gm-bulk-settings" style="background: #f8fafc; padding: 16px; border-radius: 8px; margin-bottom: 20px;">';
     echo '<div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-end;">';
@@ -145,22 +155,24 @@ if (empty($availablegroups)) {
     echo '<input type="hidden" name="startdate" id="startdate">';
     echo '</div>';
     echo '<div>';
-    echo '<label for="enddate_display" style="font-weight: 500; display: block; margin-bottom: 4px;">End Date <span style="font-weight:normal;color:#6b7280;">(optional)</span></label>';
+    echo '<label for="enddate_display" style="font-weight: 500; display: block; margin-bottom: 4px;">End Date' .
+        ' <span style="font-weight:normal;color:#6b7280;">(optional)</span></label>';
     echo '<input type="date" id="enddate_display" class="form-control" style="width: 160px;">';
     echo '<input type="hidden" name="enddate" id="enddate">';
     echo '</div>';
     echo '<div style="color: #6b7280; font-size: 14px; flex: 1; min-width: 200px;">';
-    echo '<strong>Note:</strong> All selected groups will be imported with these dates. You can edit individual groups after import.';
+    echo '<strong>Note:</strong> All selected groups will be imported with these dates. You can edit individual' .
+        ' groups after import.';
     echo '</div>';
     echo '</div>';
     echo '</div>';
-    
+
     echo '<div class="gm-bulk-actions" style="margin-bottom: 16px; display: flex; gap: 12px; align-items: center;">';
     echo '<button type="button" id="selectAll" class="btn btn-sm btn-outline-secondary">Select All</button>';
     echo '<button type="button" id="selectNone" class="btn btn-sm btn-outline-secondary">Deselect All</button>';
     echo '<span id="selectedCount" style="color: #6b7280; font-size: 14px;">0 groups selected</span>';
     echo '</div>';
-    
+
     echo '<div class="gm-bulk-list" style="border: 1px solid #e5e7eb; border-radius: 8px; overflow: hidden;">';
     echo '<table class="table" style="margin: 0;">';
     echo '<thead style="background: #f1f5f9;">';
@@ -171,7 +183,7 @@ if (empty($availablegroups)) {
     echo '</tr>';
     echo '</thead>';
     echo '<tbody>';
-    
+
     foreach ($availablegroups as $group) {
         echo '<tr>';
         echo '<td style="text-align: center;">';
@@ -188,81 +200,74 @@ if (empty($availablegroups)) {
         echo '</td>';
         echo '</tr>';
     }
-    
+
     echo '</tbody>';
     echo '</table>';
     echo '</div>';
-    
+
     echo '<div style="margin-top: 20px; display: flex; gap: 12px;">';
     echo '<button type="submit" class="btn btn-primary" id="importBtn" disabled>';
-    echo '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 6px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>';
+    echo '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"' .
+        ' stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"' .
+        ' style="margin-right: 6px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline' .
+        ' points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>';
     echo get_string('importselected', 'local_groupmanager');
     echo '</button>';
-    echo '<a href="' . (new moodle_url('/local/groupmanager/index.php', ['courseid' => $courseid]))->out() . '" class="btn btn-secondary">Cancel</a>';
+    echo '<a href="' . (new moodle_url('/local/groupmanager/index.php', ['courseid' => $courseid]))->out() .
+        '" class="btn btn-secondary">Cancel</a>';
     echo '</div>';
-    
+
     echo '</form>';
-    
-    ?>
-    <script>
-    document.addEventListener('DOMContentLoaded', function () {
-        var checkboxes = document.querySelectorAll('.group-checkbox');
-        var checkAll = document.getElementById('checkAll');
-        var selectAllBtn = document.getElementById('selectAll');
-        var selectNoneBtn = document.getElementById('selectNone');
-        var selectedCount = document.getElementById('selectedCount');
-        var importBtn = document.getElementById('importBtn');
-        var startDisplay = document.getElementById('startdate_display');
-        var endDisplay = document.getElementById('enddate_display');
-        var startHidden = document.getElementById('startdate');
-        var endHidden = document.getElementById('enddate');
-
-        // Convert YYYY-MM-DD to Unix timestamp (midnight UTC) for PHP
-        function dateToTimestamp(val) {
-            if (!val) return '';
-            var parts = val.split('-');
-            return Math.floor(Date.UTC(parseInt(parts[0]), parseInt(parts[1]) - 1, parseInt(parts[2])) / 1000);
-        }
-
-        function syncDates() {
-            startHidden.value = startDisplay.value ? dateToTimestamp(startDisplay.value) : '';
-            endHidden.value   = endDisplay.value   ? dateToTimestamp(endDisplay.value)   : '';
-        }
-        startDisplay.addEventListener('change', syncDates);
-        endDisplay.addEventListener('change', syncDates);
-        syncDates(); // initialise with today's start date
-
-        function updateCount() {
-            var count = document.querySelectorAll('.group-checkbox:checked').length;
-            selectedCount.textContent = count + ' group' + (count !== 1 ? 's' : '') + ' selected';
-            importBtn.disabled = count === 0;
-            checkAll.checked = count === checkboxes.length && count > 0;
-            checkAll.indeterminate = count > 0 && count < checkboxes.length;
-        }
-
-        checkboxes.forEach(function (cb) {
-            cb.addEventListener('change', updateCount);
-        });
-
-        checkAll.addEventListener('change', function () {
-            checkboxes.forEach(function (cb) { cb.checked = checkAll.checked; });
-            updateCount();
-        });
-
-        selectAllBtn.addEventListener('click', function () {
-            checkboxes.forEach(function (cb) { cb.checked = true; });
-            updateCount();
-        });
-
-        selectNoneBtn.addEventListener('click', function () {
-            checkboxes.forEach(function (cb) { cb.checked = false; });
-            updateCount();
-        });
-
-        updateCount();
-    });
-    </script>
-    <?php
+    echo '    <script>' . "\n";
+    echo '    document.addEventListener(\'DOMContentLoaded\', function () {' . "\n";
+    echo '        var checkboxes = document.querySelectorAll(\'.group-checkbox\');' . "\n";
+    echo '        var checkAll = document.getElementById(\'checkAll\');' . "\n";
+    echo '        var selectAllBtn = document.getElementById(\'selectAll\');' . "\n";
+    echo '        var selectNoneBtn = document.getElementById(\'selectNone\');' . "\n";
+    echo '        var selectedCount = document.getElementById(\'selectedCount\');' . "\n";
+    echo '        var importBtn = document.getElementById(\'importBtn\');' . "\n";
+    echo '        var startDisplay = document.getElementById(\'startdate_display\');' . "\n";
+    echo '        var endDisplay = document.getElementById(\'enddate_display\');' . "\n";
+    echo '        var startHidden = document.getElementById(\'startdate\');' . "\n";
+    echo '        var endHidden = document.getElementById(\'enddate\');' . "\n";
+    echo '        // Convert YYYY-MM-DD to Unix timestamp (midnight UTC) for PHP' . "\n";
+    echo '        function dateToTimestamp(val) {' . "\n";
+    echo '            if (!val) return \'\';' . "\n";
+    echo '            var parts = val.split(\'-\');' . "\n";
+    echo '            return Math.floor(Date.UTC(parseInt(parts[0]), parseInt(parts[1]) - 1, parseInt(parts[2])) / 1000);' . "\n";
+    echo '        }' . "\n";
+    echo '        function syncDates() {' . "\n";
+    echo '            startHidden.value = startDisplay.value ? dateToTimestamp(startDisplay.value) : \'\';' . "\n";
+    echo '            endHidden.value   = endDisplay.value   ? dateToTimestamp(endDisplay.value)   : \'\';' . "\n";
+    echo '        }' . "\n";
+    echo '        startDisplay.addEventListener(\'change\', syncDates);' . "\n";
+    echo '        endDisplay.addEventListener(\'change\', syncDates);' . "\n";
+    echo '        syncDates(); // initialise with today\'s start date' . "\n";
+    echo '        function updateCount() {' . "\n";
+    echo '            var count = document.querySelectorAll(\'.group-checkbox:checked\').length;' . "\n";
+    echo '            selectedCount.textContent = count + \' group\' + (count !== 1 ? \'s\' : \'\') + \' selected\';' . "\n";
+    echo '            importBtn.disabled = count === 0;' . "\n";
+    echo '            checkAll.checked = count === checkboxes.length && count > 0;' . "\n";
+    echo '            checkAll.indeterminate = count > 0 && count < checkboxes.length;' . "\n";
+    echo '        }' . "\n";
+    echo '        checkboxes.forEach(function (cb) {' . "\n";
+    echo '            cb.addEventListener(\'change\', updateCount);' . "\n";
+    echo '        });' . "\n";
+    echo '        checkAll.addEventListener(\'change\', function () {' . "\n";
+    echo '            checkboxes.forEach(function (cb) { cb.checked = checkAll.checked; });' . "\n";
+    echo '            updateCount();' . "\n";
+    echo '        });' . "\n";
+    echo '        selectAllBtn.addEventListener(\'click\', function () {' . "\n";
+    echo '            checkboxes.forEach(function (cb) { cb.checked = true; });' . "\n";
+    echo '            updateCount();' . "\n";
+    echo '        });' . "\n";
+    echo '        selectNoneBtn.addEventListener(\'click\', function () {' . "\n";
+    echo '            checkboxes.forEach(function (cb) { cb.checked = false; });' . "\n";
+    echo '            updateCount();' . "\n";
+    echo '        });' . "\n";
+    echo '        updateCount();' . "\n";
+    echo '    });' . "\n";
+    echo '    </script>' . "\n";
 }
 
 echo '</div>';

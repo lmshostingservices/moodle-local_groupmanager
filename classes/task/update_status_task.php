@@ -16,8 +16,6 @@
 
 namespace local_groupmanager\task;
 
-defined('MOODLE_INTERNAL') || die();
-
 /**
  * Scheduled task to update group availability status and suspend expired enrolments.
  *
@@ -48,7 +46,7 @@ class update_status_task extends \core\task\scheduled_task {
 
         $groups = $DB->get_records('local_groupmanager_groups', ['archived' => 0]);
 
-        // --- Step 1: Update plugin status badges ---
+        // Step 1: Update plugin status badges.
         $updated = 0;
         foreach ($groups as $group) {
             $newstatus = \local_groupmanager_calculate_status($group);
@@ -76,7 +74,7 @@ class update_status_task extends \core\task\scheduled_task {
 
         mtrace("Groups Management: Updated {$updated} group(s).");
 
-        // --- Step 2: Auto-suspend expired enrolments (if enabled) ---
+        // Step 2: Auto-suspend expired enrolments (if enabled).
         $autosuspend = get_config('local_groupmanager', 'autosuspend');
         if (!$autosuspend) {
             return true;
@@ -85,8 +83,8 @@ class update_status_task extends \core\task\scheduled_task {
         mtrace('Groups Management: Auto-suspend is enabled — checking enrolments...');
 
         $now = time();
-        $suspended_count = 0;
-        $reactivated_count = 0;
+        $suspendedcount = 0;
+        $reactivatedcount = 0;
 
         foreach ($groups as $group) {
             // Determine effective end date.
@@ -119,16 +117,16 @@ class update_status_task extends \core\task\scheduled_task {
                     'managedgroupid' => $group->id,
                     'userid'         => $userid,
                 ]);
-                $has_active_override = ($override && $override->extendeduntil && $override->extendeduntil > $now);
+                $hasactiveoverride = ($override && $override->extendeduntil && $override->extendeduntil > $now);
 
-                if ($has_active_override) {
+                if ($hasactiveoverride) {
                     // Override is still valid — ensure the student is active.
                     \local_groupmanager_reactivate_user_enrolments($courseid, $userid);
-                    $reactivated_count++;
+                    $reactivatedcount++;
                 } else if ($now > $graceend) {
                     // Grace period has ended — suspend the enrolment.
                     \local_groupmanager_suspend_user_enrolments($courseid, $userid);
-                    $suspended_count++;
+                    $suspendedcount++;
                 } else {
                     // Group is still within its access window (or grace period).
                     // Re-activate in case the end date was previously extended after suspension.
@@ -137,7 +135,8 @@ class update_status_task extends \core\task\scheduled_task {
             }
         }
 
-        mtrace("Groups Management: Auto-suspend — suspended {$suspended_count} enrolment(s), reactivated {$reactivated_count} enrolment(s).");
+        mtrace("Groups Management: Auto-suspend — suspended {$suspendedcount} enrolment(s), reactivated" .
+            " {$reactivatedcount} enrolment(s).");
 
         return true;
     }
