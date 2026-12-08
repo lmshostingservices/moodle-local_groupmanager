@@ -52,6 +52,9 @@ class provider implements
             'reason' => 'privacy:metadata:local_groupmanager_overrides:reason',
         ], 'privacy:metadata:local_groupmanager_overrides');
 
+        $collection->add_external_location_link('lmslabs', [
+            'siteid' => 'privacy:metadata:lmslabs:siteid',
+        ], 'privacy:metadata:lmslabs');
         return $collection;
     }
 
