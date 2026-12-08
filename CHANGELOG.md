@@ -2,6 +2,13 @@
 
 All notable changes to this plugin will be documented in this file.
 
+## [2.0.25] - 2026-12-08
+
+### Fixed
+- **Learners are kept out of a course outside their group's access period.** Until now only a banner was shown: a learner whose intake had not opened yet could still open the course and its activities. Learners whose group has not started, has ended (after any grace period and extension) or is locked are now sent to a "Course not available" page that says why and when it opens. A new setting, "Block access outside the access period" (on by default), turns this off if you only want the notice.
+- The learner notice ("Your course access ends in 3 days") is now a standard Moodle notification inside the page. It used to be added at the very top of the page, where the theme's fixed navigation bar covered it.
+- A settings heading that was hard-coded English is now translatable; file headers credit LMS Labs.
+
 ## [2.0.24] - 2026-12-07
 
 ### Changed

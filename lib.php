@@ -18,7 +18,7 @@
  * Library functions for local_groupmanager.
  *
  * @package   local_groupmanager
- * @copyright 2025 Essay Grader AI
+ * @copyright 2025 LMS Labs
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
@@ -214,6 +214,108 @@ function local_groupmanager_user_has_access($courseid, $userid) {
     $graceend = $enddate + ($mg->graceperiod * 86400);
 
     return $now <= $graceend;
+}
+
+/**
+ * Work out where a learner stands in their managed group's access period.
+ *
+ * @param int $courseid
+ * @param int $userid
+ * @return stdClass|null Null when the user is not restricted or not in a managed group.
+ *         Otherwise an object with state (locked, upcoming, completed, ending or active),
+ *         blocked (bool), message and description.
+ */
+function local_groupmanager_get_learner_state(int $courseid, int $userid): ?stdClass {
+    global $DB;
+
+    if (!local_groupmanager_user_is_affected(context_course::instance($courseid), $userid)) {
+        return null;
+    }
+    $mg = local_groupmanager_get_user_managed_group($courseid, $userid);
+    if (!$mg) {
+        return null;
+    }
+
+    $now = time();
+    $enddate = $mg->enddate;
+    if (!$enddate && $mg->duration) {
+        $enddate = $mg->startdate + ($mg->duration * DAYSECS);
+    }
+    $graceend = $enddate ? $enddate + ($mg->graceperiod * DAYSECS) : null;
+    $override = $DB->get_record('local_groupmanager_overrides', ['managedgroupid' => $mg->id, 'userid' => $userid]);
+    if ($override && $override->extendeduntil && $override->extendeduntil > $now) {
+        $enddate = $override->extendeduntil;
+        $graceend = $enddate;
+    }
+
+    $state = (object)['state' => 'active', 'blocked' => false, 'message' => '', 'description' => '', 'group' => $mg];
+    if ($mg->manuallock) {
+        $state->state = 'locked';
+        $state->message = get_string('banner_locked', 'local_groupmanager');
+        $state->description = get_string('banner_locked_desc', 'local_groupmanager');
+    } else if ($now < $mg->startdate) {
+        $state->state = 'upcoming';
+        $state->message = get_string(
+            'banner_upcoming',
+            'local_groupmanager',
+            userdate($mg->startdate, get_string('strftimedatefullshort'))
+        );
+        $state->description = get_string('banner_upcoming_desc', 'local_groupmanager');
+    } else if ($graceend && $now > $graceend) {
+        $state->state = 'completed';
+        $state->message = get_string('banner_completed', 'local_groupmanager');
+        $state->description = get_string('banner_completed_desc', 'local_groupmanager');
+    } else if ($enddate) {
+        $until = ($now > $enddate) ? $graceend : $enddate;
+        $daysremaining = (int)ceil(($until - $now) / DAYSECS);
+        if ($now > $enddate || $daysremaining <= 7) {
+            $state->state = 'ending';
+            $state->message = get_string('banner_ending', 'local_groupmanager', $daysremaining);
+            $state->description = get_string('banner_ending_desc', 'local_groupmanager');
+        }
+    }
+    $state->blocked = in_array($state->state, ['locked', 'upcoming', 'completed'])
+        && get_config('local_groupmanager', 'blockaccess') !== '0';
+    return $state;
+}
+
+/**
+ * Keep learners out of a course outside their group's access period.
+ *
+ * Called by require_login() once the user may otherwise enter the course. Learners
+ * whose group has not opened yet, has ended (after any grace period and extension)
+ * or is locked are sent to a page that explains why.
+ *
+ * @param stdClass|int|null $courseorid
+ * @param bool $autologinguest
+ * @param cm_info|stdClass|null $cm
+ * @param bool $setwantsurltome
+ * @param bool $preventredirect
+ */
+function local_groupmanager_after_require_login(
+    $courseorid = null,
+    $autologinguest = null,
+    $cm = null,
+    $setwantsurltome = null,
+    $preventredirect = null
+): void {
+    global $USER;
+
+    if (during_initial_install() || !isloggedin() || isguestuser()) {
+        return;
+    }
+    $courseid = is_object($courseorid) ? (int)$courseorid->id : (int)$courseorid;
+    if (!$courseid || $courseid == SITEID) {
+        return;
+    }
+    $state = local_groupmanager_get_learner_state($courseid, (int)$USER->id);
+    if (!$state || !$state->blocked) {
+        return;
+    }
+    if ($preventredirect || AJAX_SCRIPT || WS_SERVER || CLI_SCRIPT) {
+        throw new moodle_exception('noaccess', 'local_groupmanager');
+    }
+    redirect(new moodle_url('/local/groupmanager/noaccess.php', ['id' => $courseid]));
 }
 
 /**

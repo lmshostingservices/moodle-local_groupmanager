@@ -18,15 +18,15 @@
  * Plugin version and other meta-data.
  *
  * @package   local_groupmanager
- * @copyright 2025 Essay Grader AI
+ * @copyright 2025 LMS Labs
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'local_groupmanager';
-$plugin->version   = 2026120700;
+$plugin->version   = 2026120800;
 $plugin->requires  = 2022041900;   // Moodle 4.0+.
 $plugin->supported  = [400, 503]; // Moodle 4.0 to 5.3.
 $plugin->maturity  = MATURITY_STABLE;
-$plugin->release   = '2.0.24'; // Declares Moodle 5.3 support.
+$plugin->release   = '2.0.25';

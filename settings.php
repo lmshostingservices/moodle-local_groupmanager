@@ -18,7 +18,7 @@
  * Settings for local_groupmanager.
  *
  * @package   local_groupmanager
- * @copyright 2025 Essay Grader AI
+ * @copyright 2025 LMS Labs
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
@@ -70,7 +70,14 @@ if ($hassiteconfig) {
     $settings->add(new admin_setting_heading(
         'local_groupmanager/general',
         get_string('settings', 'local_groupmanager'),
-        'Configure default behaviour for Groups Management across all courses.'
+        get_string('settings_desc', 'local_groupmanager')
+    ));
+
+    $settings->add(new admin_setting_configcheckbox(
+        'local_groupmanager/blockaccess',
+        get_string('blockaccess', 'local_groupmanager'),
+        get_string('blockaccess_desc', 'local_groupmanager'),
+        1
     ));
 
     $settings->add(new admin_setting_configtext(
