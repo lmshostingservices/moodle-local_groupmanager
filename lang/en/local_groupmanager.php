@@ -18,7 +18,7 @@
  * Language strings for local_groupmanager.
  *
  * @package   local_groupmanager
- * @copyright 2025 Essay Grader AI
+ * @copyright 2025 LMS Labs
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
@@ -69,6 +69,8 @@ $string['banner_locked'] = 'This course is currently locked.';
 $string['banner_locked_desc'] = 'Please contact your administrator for assistance.';
 $string['banner_upcoming'] = 'Your course will open on {$a}';
 $string['banner_upcoming_desc'] = 'You\'ll gain full access on this date.';
+$string['blockaccess'] = 'Block access outside the access period';
+$string['blockaccess_desc'] = 'When enabled, learners whose group has not opened yet, has ended (after any grace period and extension) or is locked cannot open the course or its activities. They see a page that explains why. When disabled, they can still open the course and only see a notice.';
 $string['bulkimport'] = 'Quick Import';
 $string['bulkimport_desc'] = 'Quickly add existing course groups as managed intakes with default settings.';
 $string['bulkimport_success'] = '{$a} intake group(s) imported successfully. You can edit individual settings as needed.';
@@ -108,6 +110,7 @@ $string['exportreport'] = 'Export Report';
 $string['extendaccess'] = 'Extend Access';
 $string['extenduntil'] = 'Extend Until';
 $string['extensiongranted'] = 'Extension granted successfully';
+$string['gotodashboard'] = 'Go to my dashboard';
 $string['graceperiod'] = 'Grace Period';
 $string['graceperiod_help'] = 'Extra days after the end date before content is fully locked. During this grace period, students see an "Ending Soon" warning banner but can still access content to complete their work.';
 $string['grantextension'] = 'Grant Extension';
@@ -133,6 +136,8 @@ $string['lock'] = 'Lock';
 $string['managegroups'] = 'Groups Management';
 $string['manualoverride'] = 'Manual Override';
 $string['modulename'] = 'Groups Management';
+$string['noaccess'] = 'You cannot open this course at the moment.';
+$string['noaccess_title'] = 'Course not available';
 $string['noactiveintake'] = 'No active intake';
 $string['noavailablegroups'] = 'No available groups to import';
 $string['noavailablegroups_desc'] = 'All existing course groups are already being managed, or no groups exist in this course yet.';
@@ -155,6 +160,7 @@ $string['privacy:metadata:local_groupmanager_overrides:userid'] = 'Student recei
 $string['selectgroup'] = 'Select Moodle Group';
 $string['selectgroup_help'] = 'Choose an existing Moodle group to manage, or select "Create new group" to automatically create one. The group will have time-controlled access applied to all its members.';
 $string['settings'] = 'Groups Management Settings';
+$string['settings_desc'] = 'Configure default behaviour for Groups Management across all courses.';
 $string['siteid'] = 'Site ID';
 $string['siteid_desc'] = 'Your unique Site ID from the AI Grader dashboard.';
 $string['startdate'] = 'Start Date';

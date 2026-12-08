@@ -6,7 +6,7 @@ Manage intake groups with start and end dates so learners only get course access
 
 ## Description
 
-Groups Management lets administrators set up intake groups with access start and end dates. Learners in a group see a clear banner before access opens and after it ends, and content is restricted outside their scheduled period. You can choose which roles the restrictions apply to, grant extensions, lock or archive groups, bulk import groups, and review an access timeline and audit log of every change.
+Groups Management lets administrators set up intake groups with access start and end dates. Learners can only open the course during their group's access period: before it opens, after it ends (plus any grace period or individual extension) or while the group is locked, they see a page that explains why. During the last week they see a notice that access is ending. Optionally, enrolments are suspended automatically when the period ends. You can choose which roles the restrictions apply to, grant extensions, lock or archive groups, bulk import groups, and review an access timeline and audit log of every change.
 
 ## Requirements
 

@@ -20,7 +20,7 @@ namespace local_groupmanager\task;
  * Scheduled task to update group availability status and suspend expired enrolments.
  *
  * @package   local_groupmanager
- * @copyright 2025 Essay Grader AI
+ * @copyright 2025 LMS Labs
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class update_status_task extends \core\task\scheduled_task {

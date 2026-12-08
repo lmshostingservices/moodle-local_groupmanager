@@ -27,7 +27,7 @@ use core_privacy\local\request\writer;
  * Privacy provider for local_groupmanager.
  *
  * @package   local_groupmanager
- * @copyright 2025 Essay Grader AI
+ * @copyright 2025 LMS Labs
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class provider implements
